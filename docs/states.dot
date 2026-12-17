@@ -1,0 +1,30 @@
+digraph SupplyStates {
+    graph [bgcolor=white, pad=0.28, nodesep=0.42, ranksep=0.66];
+    node [shape=box, style="rounded,filled", fontname="Arial", fontsize=15,
+          color="#3D5267", fillcolor="#F5F8FC", margin="0.14,0.10"];
+    edge [fontname="Arial", fontsize=12, color="#3D5267", fontcolor="#182E44"];
+
+    initial [label="", shape=circle, style=filled, width=0.17, height=0.17, fixedsize=true, fillcolor="#182E44"];
+    draft [label="Черновик\ndraft"];
+    review [label="Первичная проверка\nreview"];
+    checks [label="Параллельные проверки\nchecks"];
+    decision [label="Решение кладовщика\ndecision"];
+    approved [label="Ожидание оприходования\napproved"];
+    received [label="Поставка оприходована\nreceived", peripheries=2];
+    rejected [label="Отказ в приёмке\nrejected", peripheries=2];
+    expired [label="Закрыта по сроку\nexpired", peripheries=2];
+
+    initial -> draft [label="create [поставщик]"];
+    draft -> review [label="submit [сведения действительны]"];
+    review:ne -> draft:e [label="return_for_revision\n[факт > 0, количество не совпадает или пакет неполон]", constraint=false];
+    review -> checks [label="start_checks\n[факт = план > 0, пакет документов полный]"];
+    review -> rejected [label="reject [факт = 0]"];
+    checks:w -> checks:w [label="record_quality [оба поля пусты, передан result]\nrecord_accounting [оба поля пусты, передан result]"];
+    checks -> decision [label="record_quality [бухгалтерия уже проверила, передан result]\nrecord_accounting [качество уже проверено, передан result]"];
+    decision -> rejected [label="reject [хотя бы одна проверка отрицательна]"];
+    decision -> approved [label="approve [обе проверки положительны]"];
+    approved -> received [label="receive [оприходование подтверждено]"];
+    approved -> expired [label="expire [таймер 24 часа]"];
+    { rank=same; approved; rejected; }
+    { rank=same; received; expired; }
+}
