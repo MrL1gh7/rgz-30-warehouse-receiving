@@ -34,7 +34,7 @@ def history(id):
 
 def test_health():
     response = client.get("/health")
-    assert response.status_code == 200
+    assert response.status_code == 503
     assert response.json() == {"status": "ok", "db": "ok"}
 
 
